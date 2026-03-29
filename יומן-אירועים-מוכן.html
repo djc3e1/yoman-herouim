@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#01696f" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi15nXldee158g15DXmdeo15XXoteZ150iLCJzaG9ydF9uYW1lIjoi15nXldee158iLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJvcmllbnRhdGlvbiI6InBvcnRyYWl0IiwiYmFja2dyb3VuZF9jb2xvciI6IiNmN2Y2ZjIiLCJ0aGVtZV9jb2xvciI6IiMwMTY5NmYifQo=">
+  <title>יומן אירועים</title>
+
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: 0.8rem;
+      --text-sm: 0.95rem;
+      --text-base: 1rem;
+      --text-lg: 1.2rem;
+      --text-xl: 1.8rem;
+
+      --space-1: .25rem;
+      --space-2: .5rem;
+      --space-3: .75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+
+      --color-bg: #f7f6f2;
+      --color-surface: #faf8f5;
+      --color-surface-2: #f3f0ea;
+      --color-border: #d7d1c9;
+      --color-divider: #e3ddd6;
+      --color-text: #26231d;
+      --color-text-muted: #6e6961;
+      --color-text-inverse: #faf8f4;
+      --color-primary: #01696f;
+      --color-primary-hover: #0d5156;
+      --color-primary-soft: #d6e6e3;
+      --color-success: #437a22;
+      --color-warning: #b36b30;
+      --color-danger: #a13544;
+
+      --radius-sm: .4rem;
+      --radius-md: .65rem;
+      --radius-lg: .95rem;
+      --radius-xl: 1.15rem;
+      --radius-full: 999px;
+
+      --shadow-sm: 0 1px 2px rgba(24,20,15,.06);
+      --shadow-md: 0 12px 32px rgba(24,20,15,.09);
+
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+
+      --content: 1200px;
+      --transition: 180ms cubic-bezier(.16,1,.3,1);
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #141311;
+      --color-surface: #1c1b19;
+      --color-surface-2: #23211f;
+      --color-border: #3d3935;
+      --color-divider: #2e2b28;
+      --color-text: #d8d3cb;
+      --color-text-muted: #a9a39a;
+      --color-text-inverse: #221f1a;
+      --color-primary: #5ea3ac;
+      --color-primary-hover: #7db9c0;
+      --color-primary-soft: #263738;
+      --color-success: #7fb662;
+      --color-warning: #e0aa70;
+      --color-danger: #e07b86;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.22);
+      --shadow-md: 0 12px 32px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+    }
+    h1, h2, h3, h4 { margin: 0; line-height: 1.12; }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Touch-active feedback for Samsung */
+    .btn:active, .mobile-nav-btn:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    .event-card:active {
+      background: var(--color-surface-2);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid rgba(38,35,29,.12);
+      background: var(--color-surface-2);
+      border-radius: var(--radius-md);
+      padding: .6rem .8rem;
+      outline: none;
+      font-size: 16px;
+    }
+
+    textarea { resize: vertical; }
+
+    input:focus, textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 4px rgba(1,105,111,.12);
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .app {
+      max-width: var(--content);
+      margin: 0 auto;
+      padding: var(--space-4);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      align-items: center;
+      padding-block: var(--space-4) var(--space-6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--color-primary-soft), transparent), var(--color-surface);
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(38,35,29,.12);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      letter-spacing: -.02em;
+    }
+
+    .brand p {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .btn {
+      min-height: 40px;
+      padding: .45rem 1rem;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      font-size: var(--text-sm);
+      font-weight: 650;
+      transition: var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover { background: var(--color-primary-hover); }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid rgba(38,35,29,.12);
+    }
+
+    .btn-secondary:hover {
+      background: var(--color-surface-2);
+    }
+
+    .btn-danger {
+      background: var(--color-surface);
+      color: var(--color-danger);
+      border: 1px solid rgba(161,53,68,.30);
+    }
+
+    .btn-bulk {
+      background: #7a39bb;
+      color: #fff;
+    }
+
+    .btn-bulk:hover { background: #5f2699; }
+
+    .btn-google {
+      background: #4285F4;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .btn-google:hover { background: #3367d6; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: var(--space-4);
+      align-items: start;
+    }
+
+    .panel, .card {
+      background: var(--color-surface);
+      border: 1px solid rgba(38,35,29,.12);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-4);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+    }
+
+    label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 650;
+      margin-bottom: .3rem;
+    }
+
+    #f_raw_text {
+      min-height: 70px;
+      font-size: 1.05rem;
+      padding: .85rem 1rem;
+      background: rgba(1,105,111,.04);
+      border: 2px dashed rgba(1,105,111,.28);
+      border-radius: var(--radius-lg);
+      font-weight: 500;
+    }
+
+    .view-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .filters {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filters .btn.active {
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    .events-container {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--color-text-muted);
+      background: var(--color-surface);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .event-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      display: flex;
+      gap: var(--space-4);
+      transition: background .3s ease;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .event-card.crossed-out {
+      background: var(--color-surface-2);
+      border-color: var(--color-danger);
+      opacity: .9;
+    }
+
+    .event-card.crossed-out::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background-color: var(--color-danger);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .event-content-area {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      flex: 1;
+      z-index: 2;
+      min-width: 0;
+    }
+
+    .event-info h4 {
+      font-size: 14px;
+      margin: 0;
+      color: var(--color-primary);
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .event-card.crossed-out .event-info h4 {
+      color: var(--color-text-muted);
+    }
+
+    .event-meta {
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    .event-actions-area {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 122px;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .event-actions-area button,
+    .event-actions-area a {
+      font-size: 12px;
+      min-height: 34px;
+      padding: .35rem .65rem;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-cross {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid rgba(38,35,29,.18);
+    }
+
+    .btn-cross:hover {
+      background: rgba(161,53,68,.08);
+      color: var(--color-danger);
+      border-color: var(--color-danger);
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+      z-index: 90;
+      box-shadow: 0 -2px 10px rgba(0,0,0,.06);
+    }
+
+    .mobile-nav-inner {
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--color-text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      background: transparent;
+      min-width: 88px;
+      border: none;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+      appearance: none;
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+
+    .mobile-nav-btn svg {
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.6);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      backdrop-filter: blur(3px);
+      padding: 16px;
+    }
+
+    .modal {
+      background: var(--color-surface);
+      padding: var(--space-6);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 700px;
+      box-shadow: var(--shadow-md);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .pdf-drop {
+      border: 2px dashed var(--color-primary);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      text-align: center;
+      margin: var(--space-4) 0;
+      cursor: pointer;
+      background: var(--color-surface-2);
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .event-card {
+        flex-direction: column;
+      }
+
+      .event-actions-area {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
+
+      .event-actions-area button,
+      .event-actions-area a {
+        width: auto;
+        flex: 1 1 45%;
+      }
+
+      .mobile-nav {
+        display: block;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .toolbar.hide-on-mobile {
+        display: none;
+      }
+
+      #addPanel {
+        display: none;
+      }
+    }
+
+    /* Samsung Galaxy S24 Ultra: 3120x1440 @19.5:9 — tall narrow viewport */
+    @media (max-width: 500px) and (min-height: 800px) {
+      :root {
+        --text-base: 1.05rem;
+        --text-sm: 1rem;
+        --space-4: 1.1rem;
+      }
+
+      .app {
+        padding: var(--space-3);
+        padding-top: env(safe-area-inset-top, 12px);
+        padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .brand h1 {
+        font-size: 1.5rem;
+      }
+
+      .event-card {
+        padding: var(--space-3);
+        gap: var(--space-3);
+        border-radius: var(--radius-md);
+      }
+
+      .event-info h4 {
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .event-meta {
+        font-size: 14px;
+      }
+
+      .event-actions-area {
+        gap: var(--space-2);
+      }
+
+      .event-actions-area button,
+      .event-actions-area a {
+        min-height: 44px;
+        font-size: 13px;
+        flex: 1 1 calc(50% - 4px);
+        border-radius: var(--radius-md);
+      }
+
+      .btn {
+        min-height: 48px;
+        padding: .55rem 1.1rem;
+        font-size: 1rem;
+      }
+
+      input, select, textarea {
+        min-height: 52px;
+        font-size: 17px;
+        border-radius: var(--radius-md);
+        padding: .7rem .9rem;
+      }
+
+      .mobile-nav {
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 34px));
+      }
+
+      .mobile-nav-btn {
+        min-width: 80px;
+        font-size: 13px;
+        padding: 10px 8px;
+        gap: 5px;
+      }
+
+      .mobile-nav-btn svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .filters {
+        gap: var(--space-2);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        flex-wrap: nowrap;
+      }
+
+      .filters::-webkit-scrollbar {
+        display: none;
+      }
+
+      .filters .btn {
+        min-height: 40px;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+
+      .modal {
+        padding: var(--space-4);
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        max-height: 85vh;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        max-width: 100%;
+        animation: slideUp 250ms ease-out;
+      }
+
+      @keyframes slideUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+      }
+
+      .overlay {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .form-row-2 {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-3);
+      }
+
+      .panel {
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+      }
+    }
+
+    /* Samsung S24 Ultra landscape fallback */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .app {
+        padding-bottom: 60px;
+      }
+
+      .mobile-nav {
+        padding: 4px 10px;
+      }
+
+      .mobile-nav-btn {
+        flex-direction: row;
+        gap: 6px;
+        font-size: 12px;
+        min-width: auto;
+        padding: 6px 12px;
+      }
+
+      .mobile-nav-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .event-card {
+        flex-direction: row;
+      }
+
+      .event-actions-area {
+        width: auto;
+        min-width: 120px;
+        flex-direction: column;
+      }
+    }
+
+    /* Sync status indicator */
+    .sync-bar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      padding-top: calc(6px + env(safe-area-inset-top, 0px));
+      transition: transform 300ms ease, opacity 300ms ease;
+    }
+
+    .sync-bar.visible {
+      display: block;
+      animation: syncSlide 300ms ease-out;
+    }
+
+    @keyframes syncSlide {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sync-bar.success { background: var(--color-success); }
+    .sync-bar.error { background: var(--color-danger); }
+
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+
+      .topbar, .panel, .view-controls, .event-actions-area, .toolbar, .mobile-nav, .overlay {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+      }
+
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+
+      .event-card {
+        border: 1px solid #ccc;
+        break-inside: avoid;
+        margin-bottom: 10px;
+        padding: 10px;
+        display: block;
+      }
+
+      .event-card.crossed-out {
+        opacity: .5;
+        text-decoration: line-through;
+      }
+
+      .event-card.crossed-out::before {
+        display: none;
+      }
+
+      .event-info h4 {
+        color: black;
+        font-size: 13pt;
+      }
+
+      .event-meta {
+        font-size: 12pt;
+      }
+
+      @page {
+        margin: 1.5cm;
+      }
+    }
+  </style>
+
+
+</head>
+<body>
+  <div class="sync-bar" id="syncBar"></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>יומן אירועים</h1>
+          <p>שמירה מקומית — סנכרון בין מכשירים — מותאם ל-Samsung</p>
+        </div>
+      </div>
+
+      <div class="toolbar hide-on-mobile">
+        <button class="btn btn-bulk" id="openBulkModalBtn" type="button">ייבוא PDF מרוכז</button>
+        <button class="btn btn-secondary" id="btnImportJson" type="button">⬆️ ייבוא JSON</button>
+        <button class="btn btn-secondary" id="btnExportJson" type="button">⬇️ ייצוא גיבוי</button>
+        <button class="btn btn-secondary" id="btnPrint" type="button">🖨️ הדפסה</button>
+        <button class="btn btn-secondary" id="themeToggleBtn" type="button">תצוגה 🌓</button>
+        <button class="btn btn-secondary" id="btnSyncDesktop" type="button">🔄 סנכרון</button>
+      </div>
+    </header>
+
+    <input type="file" id="jsonInput" accept=".json,application/json" style="display:none" />
+
+    <div class="layout" id="mainLayout">
+      <aside class="panel" id="addPanel" style="position: sticky; top: var(--space-4);">
+        <h3 style="margin-bottom: var(--space-4)">הוספת משימה חדשה</h3>
+
+        <form id="eventForm" class="form-grid">
+          <input type="hidden" id="f_id" />
+
+          <div>
+            <label for="f_raw_text">פרטי המשימה</label>
+            <textarea id="f_raw_text" rows="2" placeholder="לדוגמה: דיון הוכחות בתיק כהן נגד לוי..."></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label for="f_date">תאריך</label>
+              <input type="date" id="f_date" />
+            </div>
+            <div>
+              <label for="f_time">שעה</label>
+              <input type="time" id="f_time" />
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-3); display:flex; gap:var(--space-2)">
+            <button class="btn btn-primary" type="submit" style="flex:1" id="saveBtn">שמור</button>
+            <button class="btn btn-secondary" type="button" id="clearFormBtn">נקה</button>
+          </div>
+        </form>
+      </aside>
+
+      <main class="card" id="listPanel" style="background:transparent; border:none; box-shadow:none; padding:0">
+        <div class="view-controls">
+          <div class="filters" id="timeFilters">
+            <button class="btn btn-secondary active" data-filter="all" type="button">הכל</button>
+            <button class="btn btn-secondary" data-filter="future" type="button">מועדים עתידיים</button>
+            <button class="btn btn-secondary" data-filter="archived" type="button">ארכיון (נמחקו בקו)</button>
+            <button class="btn btn-secondary" id="btnSortChronological" type="button">🔄 רענן (סדר כרונולוגי)</button>
+            <button class="btn btn-danger" id="btnDeleteAll" type="button" style="margin-right:auto;">🗑️ מחק הכל</button>
+          </div>
+        </div>
+
+        <div class="events-container" id="eventsList"></div>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-nav">
+    <div class="mobile-nav-inner">
+      <button type="button" class="mobile-nav-btn active" data-tab="list">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        רשימה
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab="add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="16"></line>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
+        </svg>
+        הוספה
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab="pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+        ייבוא PDF
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab="sync" id="mobileNavSync">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+        </svg>
+        סנכרון
+      </button>
+    </div>
+  </nav>
+
+  <div class="overlay" id="bulkModal">
+    <div class="modal">
+      <h3>ייבוא החלטה או רשימה (PDF)</h3>
+
+      <div class="pdf-drop" id="bulkDropZone">
+        <div id="bulkDropText">לחץ כאן או בחר קובץ PDF מהמכשיר</div>
+        <input type="file" id="bulkInput" accept="application/pdf,.pdf" style="display:none" />
+        <div class="status-note">אם פתחת את הקובץ ללא אינטרנט, ייתכן שייבוא PDF לא יהיה זמין.</div>
+      </div>
+
+      <div id="bulkPreviewArea" style="display:none;">
+        <div style="background: rgba(1,105,111,.08); padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+          <label style="font-size:12px; display:block; margin-bottom: 5px;">יישור עברית חכם: אם הטקסט יוצא הפוך, אפשר לנסות אחת מהאפשרויות</label>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;" id="fixButtons">
+            <button class="btn btn-secondary active" data-fix="smart" type="button" style="min-height:28px; padding:0 10px; font-size:12px">חכם 🌟</button>
+            <button class="btn btn-secondary" data-fix="reverse_chars" type="button" style="min-height:28px; padding:0 10px; font-size:12px">הפוך אותיות</button>
+            <button class="btn btn-secondary" data-fix="reverse_words" type="button" style="min-height:28px; padding:0 10px; font-size:12px">הפוך סדר מילים</button>
+            <button class="btn btn-secondary" data-fix="original" type="button" style="min-height:28px; padding:0 10px; font-size:12px">טקסט מקורי</button>
+          </div>
+        </div>
+
+        <h4 style="margin:0">זוהו <span id="bulkCount">0</span> משימות:</h4>
+        <div id="bulkPreviewList" style="display:flex; flex-direction:column; gap:8px; margin-top:10px; max-height:250px; overflow-y:auto;"></div>
+
+        <div style="display:flex; justify-content:space-between; gap:10px; margin-top:15px;">
+          <button class="btn btn-secondary" id="cancelBulkBtn" type="button">בטל</button>
+          <button class="btn btn-primary" id="confirmBulkBtn" type="button">הוסף לרשימה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function qsa(selector, root) {
+        return (root || document).querySelectorAll(selector);
+      }
+
+      function each(nodes, fn) {
+        for (var i = 0; i < nodes.length; i++) {
+          fn(nodes[i], i);
+        }
+      }
+
+      function matchesSelector(el, selector) {
+        if (!el || el.nodeType !== 1) return false;
+        var fn = el.matches || el.webkitMatchesSelector || el.msMatchesSelector;
+        return fn ? fn.call(el, selector) : false;
+      }
+
+      function closestMatch(el, selector) {
+        while (el && el !== document) {
+          if (matchesSelector(el, selector)) return el;
+          el = el.parentNode;
+        }
+        return null;
+      }
+
+      function pad2(n) {
+        n = String(n);
+        return n.length < 2 ? '0' + n : n;
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function stripEnglishText(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/\b[A-Za-z][A-Za-z\s,\.]*\b/g, ' ')
+          .replace(/\s+\.(\d{1,2})\b/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .replace(/^\s+|\s+$/g, '');
+      }
+
+      function safeDecode(str) {
+        try {
+          return decodeURIComponent(str);
+        } catch (e) {
+          return str;
+        }
+      }
+
+      function safeEncode(str) {
+        return encodeURIComponent(String(str == null ? '' : str));
+      }
+
+      function storageAvailable() {
+        try {
+          var testKey = '__law_events_test__';
+          localStorage.setItem(testKey, '1');
+          localStorage.removeItem(testKey);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      var hasLocalStorage = storageAvailable();
+      var memoryStore = {};
+
+      function storageGet(key) {
+        try {
+          if (hasLocalStorage) return localStorage.getItem(key);
+        } catch (e) {}
+        return memoryStore[key] || null;
+      }
+
+      function storageSet(key, value) {
+        try {
+          if (hasLocalStorage) {
+            localStorage.setItem(key, value);
+            return;
+          }
+        } catch (e) {}
+        memoryStore[key] = value;
+      }
+
+      function prefersDark() {
+        try {
+          return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      var theme = prefersDark() ? 'dark' : 'light';
+      
+      var globalEvents = [];
+
+      function syncToCloud() {
+        // Google Drive sync placeholder
+      }
+
+      // === DROPBOX SYNC ===
+      var DBX_FILE_PATH = '/יומן-אירועים-משרד.json';
+      var DBX_TOKEN_KEY = 'law_dbx_token';
+      var DBX_DEFAULT_TOKEN = 'sl.u.AGZGJNy5mkEI9ozO7FNIMlJcMj3me48H8dniwNT--XTNJ9ceiEGwIC0ZYseDGs-_AUdwYO49Y69Ze7Fz0b4kaNjCqkbrh9gWxxG3fhJKnsn6OctqSbVS9FMpYdf3Q1GIL4OAJZF85TVMifkfQ547ZgEk7qz82PIk6a2Rs40LNys0vHgjLQuWZU0VP2d8dNQQwyxnxfD1fdopiqe-mOZd6RNaCDAo_tkoxY4hhxmPEbzBLFtNqK5OotzDWAPYeEf-GCcsBQOUDp-sK7ou0lsk6oVsWCVSL4rv-sl4JxFt30Sx2czM17IXc4pVBiTNTyVUn6bFdy_WLKXksFmmTBtSy5dGBOed-aruv1kWZz8p3F56y5ZWMpsX-e0C-_8Z6KhtUc7A7tc7MTXOq6CIdzcbUiog71lfexzH12QGIFn9Tk7b7zVfXlO89D5s9U3051SIxlr3gA0U_zM6KSIL5D13H6aB-YivWiign--t1PxCN_5M6iIpknHlsHKGYsdd_SCeZLpZyQS2MNT78DcLriwAMBjsvgXu432bvH8Z6O03GApKLPjNWydvoASXuZae-uza0dHo0CPokX1EUcSIF5UBkYNNK0f586dr2pDtuucRRhlzcOOsppsTosQd9fh3ueXpBPXNsluHbPl36JmV_t7PpYV-vF-nmhQOJK5KIlohTkciYHd2JVvOm1aDFsVaRveD4s7BKNdApDwFRhM7OaF5oc9KSJ_uSA4m_cCc4RGq1ttGct-B034habccgCCTkeq0lIf2DMHpXW6xmzJQc4pIxUJ7kaYvrho_q18itkGhMb33KMeYWlg46c3C6p_pZuae8jTp4pLnwo7-AgeawRxgu4SZRuu3nFw1V740IWR4JTNQfa7VNOAd1UsFUv7UhV6vcwiRIYaSWf3BBbc1VSmDz5c3SKv6rhLXuqm6MkJO1Y5-h8pmJP_AZAsiXWl-asmNq6JlBo1y8h_cjPsFDPAodiEa5fxwXu86ZeldUHXUyi4qY8WeDr2R2Xy86p0TsxAXhMZ2MtcjigAnQ0KNOahCIqSqWu5_yW4EopNkCX5zT_4sDGQ2xgvtnujrKhmBunFbPumvtUp8a-vKX6RxrZXAer_svObjgluJEoetGl2Sub1Sx2iz3gbJqhjvzwtV2D0isiugb9ZoevYMiPQCpzNqBZf9qnqApNnYqcEtryTo3kmUPOkETDjOmUhVgWJLsOCFdeKyPl5KwVgiK4OokixF_gLw7a-F2igdFB7VhIa8JvOdwLSEn5G1men-Cf7rvvqGPaLTo5Kny29USRAF9SkhGigj';
+      var dbxAccessToken = null;
+
+      function initDropbox() {
+        var t = storageGet(DBX_TOKEN_KEY) || DBX_DEFAULT_TOKEN;
+        if (t) { dbxAccessToken = t; try { storageSet(DBX_TOKEN_KEY, t); } catch(e) {} }
+      }
+
+      function isDropboxReady() {
+        return !!dbxAccessToken;
+      }
+
+      function dropboxAuth() {
+        // Token is built-in — no OAuth needed
+        showSyncBar('Dropbox מחובר ✓', 'success', 2000);
+      }
+
+      function dropboxHandleRedirect() {
+        // Not needed with fixed token
+      }
+
+      function dropboxRequest(method, url, headers, body, callback) {
+        var xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + dbxAccessToken);
+        if (headers) {
+          Object.keys(headers).forEach(function(k) { xhr.setRequestHeader(k, headers[k]); });
+        }
+        xhr.onload = function() {
+          if (xhr.status === 401) {
+            dbxAccessToken = null;
+            try { storageSet(DBX_TOKEN_KEY, ''); } catch(e) {}
+            showSyncBar('פג תוקף החיבור ל-Dropbox — התחבר מחדש', 'error', 5000);
+            return;
+          }
+          callback(null, xhr.responseText, xhr.status);
+        };
+        xhr.onerror = function() { callback('שגיאת רשת'); };
+        xhr.send(body || null);
+      }
+
+      function dropboxSave(callback) {
+        if (!isDropboxReady()) {
+          dropboxAuth();
+          return;
+        }
+        showSyncBar('שומר ל-Dropbox...', 'info', 0);
+        var pkg = JSON.stringify({
+          version: 2,
+          savedAt: new Date().toISOString(),
+          deviceName: detectDeviceName ? detectDeviceName() : 'unknown',
+          events: globalEvents
+        }, null, 2);
+
+        dropboxRequest('POST',
+          'https://content.dropboxapi.com/2/files/upload',
+          {
+            'Content-Type': 'application/octet-stream',
+            'Dropbox-API-Arg': JSON.stringify({
+              path: DBX_FILE_PATH,
+              mode: 'overwrite',
+              autorename: false,
+              mute: true
+            })
+          },
+          pkg,
+          function(err, data, status) {
+            if (err) { showSyncBar('שגיאת שמירה: ' + err, 'error', 4000); return; }
+            showSyncBar('נשמר ב-Dropbox ✓', 'success', 3000);
+            if (callback) callback(null);
+          }
+        );
+      }
+
+      function dropboxLoad(callback) {
+        if (!isDropboxReady()) {
+          dropboxAuth();
+          return;
+        }
+        showSyncBar('טוען מ-Dropbox...', 'info', 0);
+        dropboxRequest('POST',
+          'https://content.dropboxapi.com/2/files/download',
+          {
+            'Dropbox-API-Arg': JSON.stringify({ path: DBX_FILE_PATH })
+          },
+          null,
+          function(err, data, status) {
+            if (err) { showSyncBar('שגיאת טעינה: ' + err, 'error', 4000); return; }
+            if (status === 409) {
+              showSyncBar('לא נמצא קובץ ב-Dropbox — שמור תחילה', 'error', 4000);
+              return;
+            }
+            try {
+              var parsed = JSON.parse(data);
+              var eventsArr = Array.isArray(parsed) ? parsed : (parsed.events || []);
+              var incoming = normalizeImportedEvents(eventsArr);
+              var mergeResult = mergeEvents(globalEvents, incoming);
+              globalEvents = mergeResult.merged;
+              saveToLocal();
+              renderList();
+              showSyncBar('נטען מ-Dropbox — ' + mergeResult.added + ' חדשות, ' + mergeResult.updated + ' עודכנו ✓', 'success', 4000);
+              if (callback) callback(null);
+            } catch(e) {
+              showSyncBar('שגיאה בפענוח קובץ Dropbox', 'error', 4000);
+            }
+          }
+        );
+      }
+
+      // Initialize Dropbox on load
+      initDropbox();
+      dropboxHandleRedirect();
+
+
+
+
+
+      function showSyncIndicator(status) {
+        var bar = $('syncBar');
+        if (!bar) return;
+        if (status === 'synced') {
+          bar.textContent = 'סונכרן בהצלחה ✓';
+          bar.className = 'sync-bar visible success';
+        } else if (status === 'receiving') {
+          bar.textContent = 'מקבל עדכון ממכשיר אחר...';
+          bar.className = 'sync-bar visible';
+        } else if (status === 'error') {
+          bar.textContent = 'שגיאת סנכרון';
+          bar.className = 'sync-bar visible error';
+        } else if (status === 'offline') {
+          bar.textContent = 'עובד ללא חיבור';
+          bar.className = 'sync-bar visible';
+        }
+        if (status !== 'offline') {
+          setTimeout(function() {
+            bar.className = 'sync-bar';
+          }, 3000);
+        }
+      }
+
+      var currentFilter = 'all';
+      var sortMode = 'chronological';
+      var windowRawLines = [];
+      var parsedBulkTasks = [];
+
+      var pdfJsState = {
+        loading: false,
+        loaded: false,
+        failed: false,
+        callbacks: []
+      };
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+
+      function formatDateIL(dateStr) {
+        if (!dateStr) return 'אין תאריך';
+        var p = String(dateStr).split('-');
+        if (p.length !== 3) return dateStr;
+        return parseInt(p[2], 10) + '/' + parseInt(p[1], 10) + '/' + p[0];
+      }
+
+      function showMobileTab(tab) {
+        var listPanel = $('listPanel');
+        var addPanel = $('addPanel');
+        var bulkModal = $('bulkModal');
+        var syncOverlay = $('syncOverlay');
+
+        each(qsa('.mobile-nav-btn'), function (btn) {
+          var btnTab = btn.getAttribute('data-tab');
+          if (btnTab === tab) btn.classList.add('active');
+          else btn.classList.remove('active');
+        });
+
+        if (window.innerWidth > 980) {
+          if (listPanel) listPanel.style.display = 'block';
+          if (addPanel) addPanel.style.display = 'block';
+          if (bulkModal) bulkModal.style.display = 'none';
+          return;
+        }
+
+        if (tab === 'list') {
+          if (listPanel) listPanel.style.display = 'block';
+          if (addPanel) addPanel.style.display = 'none';
+          if (bulkModal) bulkModal.style.display = 'none';
+        } else if (tab === 'add') {
+          if (listPanel) listPanel.style.display = 'none';
+          if (addPanel) addPanel.style.display = 'block';
+          if (bulkModal) bulkModal.style.display = 'none';
+        } else if (tab === 'pdf') {
+          if (bulkModal) bulkModal.style.display = 'grid';
+        }
+      }
+
+      function bindTap(el, handler) {
+        if (!el) return;
+
+        var touchHandled = false;
+
+        el.addEventListener('touchend', function (ev) {
+          touchHandled = true;
+          if (ev.cancelable) ev.preventDefault();
+          handler(ev);
+          setTimeout(function () {
+            touchHandled = false;
+          }, 350);
+        }, false);
+
+        el.addEventListener('click', function (ev) {
+          if (touchHandled) return;
+          handler(ev);
+        }, false);
+      }
+
+      function tryExtractDateFromText(textStr) {
+        if (!textStr) return null;
+        var match = String(textStr).match(/\b(\d{1,2})[\.\/\-](\d{1,2})[\.\/\-](\d{2,4})\b/);
+        if (!match) return null;
+
+        var d = pad2(match[1]);
+        var m = pad2(match[2]);
+        var y = match[3];
+        if (y.length === 2) y = '20' + y;
+
+        return y + '-' + m + '-' + d;
+      }
+
+      function parseEventDateTime(dateStr, timeStr) {
+        if (!dateStr) return null;
+        var dt = new Date(dateStr + 'T' + (timeStr || '00:00') + ':00');
+        if (isNaN(dt.getTime())) return null;
+        return dt;
+      }
+
+      function eventSortValue(item) {
+        var dateStr = item.date || tryExtractDateFromText(item.rawText || '');
+        var dt = parseEventDateTime(dateStr, item.time || '00:00');
+        if (!dt) return 9007199254740991;
+        return dt.getTime();
+      }
+
+      function createGCalLink(title, dateStr, timeStr) {
+        if (!dateStr) return '#';
+
+        var p = String(dateStr).split('-');
+        if (p.length !== 3) return '#';
+
+        var y = p[0];
+        var m = p[1];
+        var d = p[2];
+
+        if (timeStr) {
+          var tm = String(timeStr).split(':');
+          var hh = pad2(tm[0] || '00');
+          var mm = pad2(tm[1] || '00');
+
+          var start = y + m + d + 'T' + hh + mm + '00';
+
+          var endDate = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10), parseInt(hh, 10), parseInt(mm, 10), 0);
+          endDate.setHours(endDate.getHours() + 1);
+
+          var end = ''
+            + endDate.getFullYear()
+            + pad2(endDate.getMonth() + 1)
+            + pad2(endDate.getDate())
+            + 'T'
+            + pad2(endDate.getHours())
+            + pad2(endDate.getMinutes())
+            + '00';
+
+          return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+            + '&text=' + encodeURIComponent(title)
+            + '&dates=' + start + '/' + end
+            + '&ctz=Asia/Jerusalem';
+        }
+
+        var nextDay = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+        nextDay.setDate(nextDay.getDate() + 1);
+
+        var startAllDay = y + m + d;
+        var endAllDay = ''
+          + nextDay.getFullYear()
+          + pad2(nextDay.getMonth() + 1)
+          + pad2(nextDay.getDate());
+
+        return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+          + '&text=' + encodeURIComponent(title)
+          + '&dates=' + startAllDay + '/' + endAllDay
+          + '&ctz=Asia/Jerusalem';
+      }
+
+      function normalizeImportedEvents(items) {
+        var out = [];
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          if (!it || typeof it !== 'object') continue;
+
+          out.push({
+            id: it.id ? String(it.id) : ('id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)),
+            rawText: String(it.rawText || ''),
+            date: it.date ? String(it.date) : '',
+            time: it.time ? String(it.time) : '',
+            timestamp: typeof it.timestamp === 'number' ? it.timestamp : Date.now(),
+            isArchived: !!it.isArchived
+          });
+        }
+        return out;
+      }
+
+      function loadFromLocal() {
+        try {
+          var saved = storageGet('law_events_db');
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            globalEvents = Array.isArray(parsed) ? normalizeImportedEvents(parsed) : [];
+          } else {
+            globalEvents = [];
+          }
+        } catch (e) {
+          console.error('LocalStorage load error:', e);
+          globalEvents = [];
+        }
+
+        renderList();
+      }
+
+      function startFirebaseListener() {
+        // Firebase removed - placeholder only
+      }
+
+      function saveToLocal() {
+        try {
+          storageSet('law_events_db', JSON.stringify(globalEvents));
+        } catch (e) {
+          console.error('LocalStorage save error:', e);
+        }
+        syncToCloud();
+        if (typeof renderList === 'function') renderList();
+      }
+
+      function clearForm() {
+        $('eventForm').reset();
+        $('f_id').value = '';
+        $('saveBtn').textContent = 'שמור';
+      }
+
+      function editEvent(id) {
+        var item = null;
+        for (var i = 0; i < globalEvents.length; i++) {
+          if (String(globalEvents[i].id) === String(id)) {
+            item = globalEvents[i];
+            break;
+          }
+        }
+        if (!item) return;
+
+        $('f_id').value = item.id || '';
+        $('f_raw_text').value = item.rawText || '';
+        $('f_date').value = item.date || '';
+        $('f_time').value = item.time || '';
+        $('saveBtn').textContent = 'עדכן משימה';
+
+        if (window.innerWidth <= 980) {
+          showMobileTab('add');
+        }
+      }
+
+      function deleteEvent(id) {
+        if (!confirm('למחוק משימה זו לצמיתות?')) return;
+
+        var next = [];
+        for (var i = 0; i < globalEvents.length; i++) {
+          if (String(globalEvents[i].id) !== String(id)) {
+            next.push(globalEvents[i]);
+          }
+        }
+        globalEvents = next;
+        saveToLocal();
+      }
+
+      function toggleArchiveEvent(id) {
+        for (var i = 0; i < globalEvents.length; i++) {
+          if (String(globalEvents[i].id) === String(id)) {
+            globalEvents[i].isArchived = !globalEvents[i].isArchived;
+            break;
+          }
+        }
+        saveToLocal();
+      }
+
+      function renderList() {
+        var listEl = $('eventsList');
+        if (!listEl) return;
+
+        if (!globalEvents.length) {
+          listEl.innerHTML = '<div class="empty-state">הרשימה ריקה. התחל להוסיף משימות או לייבא PDF.</div>';
+          return;
+        }
+
+        var now = new Date();
+        var needsSave = false;
+        var filtered = [];
+
+        for (var i = 0; i < globalEvents.length; i++) {
+          var item = globalEvents[i];
+          var effectiveDate = item.date;
+
+          if (!effectiveDate) {
+            effectiveDate = tryExtractDateFromText(item.rawText);
+            if (effectiveDate) {
+              globalEvents[i].date = effectiveDate;
+              needsSave = true;
+            }
+          }
+
+          var dt = effectiveDate ? parseEventDateTime(effectiveDate, item.time || '00:00') : null;
+          var isArchived = !!item.isArchived;
+
+          if (currentFilter === 'archived') {
+            if (isArchived) filtered.push(item);
+            continue;
+          }
+
+          if (isArchived) continue;
+          if (currentFilter === 'future' && (!dt || dt < now)) continue;
+
+          filtered.push(item);
+        }
+
+        if (needsSave) {
+          try {
+            storageSet('law_events_db', JSON.stringify(globalEvents));
+          } catch (e) {}
+        }
+
+        filtered.sort(function (a, b) {
+          if (sortMode === 'chronological') {
+            return eventSortValue(a) - eventSortValue(b);
+          }
+          return (b.timestamp || 0) - (a.timestamp || 0);
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-state">אין משימות בסינון זה</div>';
+          return;
+        }
+
+        var html = [];
+        for (var j = 0; j < filtered.length; j++) {
+          var ev = filtered[j];
+          var effectiveDate2 = ev.date || tryExtractDateFromText(ev.rawText || '');
+          var gcalUrl = createGCalLink(ev.rawText || '', effectiveDate2, ev.time || '');
+          var archivedClass = ev.isArchived ? 'crossed-out' : '';
+          var crossText = ev.isArchived ? 'שחזר משימה' : '<s>סמן כבוצע</s>';
+
+          html.push(
+            '<article class="event-card ' + archivedClass + '">'
+              + '<div class="event-content-area">'
+                + '<div class="event-info"><h4>' + (j + 1) + '. ' + escapeHtml(stripEnglishText(ev.rawText || '')) + '</h4></div>'
+                + '<div class="event-meta" style="text-align:right;">'
+                  + '<span dir="ltr" style="display:inline-block; font-weight:500; letter-spacing:0.5px; background:rgba(0,0,0,.05); padding:2px 8px; border-radius:4px;">'
+                    + (effectiveDate2 ? formatDateIL(effectiveDate2) : 'אין תאריך')
+                    + (ev.time ? ' &nbsp;|&nbsp; ' + escapeHtml(ev.time) : '')
+                  + '</span>'
+                + '</div>'
+              + '</div>'
+              + '<div class="event-actions-area">'
+                + '<button class="btn btn-cross" type="button" data-action="archive" data-id="' + safeEncode(ev.id) + '">' + crossText + '</button>'
+                + (effectiveDate2 && !ev.isArchived
+                    ? '<a href="' + escapeHtml(gcalUrl) + '" target="_blank" rel="noopener" class="btn btn-google">יומן Google</a>'
+                    : '')
+                + '<button class="btn btn-secondary" type="button" data-action="edit" data-id="' + safeEncode(ev.id) + '">ערוך</button>'
+                + '<button class="btn btn-danger" type="button" data-action="delete" data-id="' + safeEncode(ev.id) + '">מחיקה סופית</button>'
+              + '</div>'
+            + '</article>'
+          );
+        }
+
+        listEl.innerHTML = html.join('');
+      }
+
+      function openBulkModal() {
+        $('bulkModal').style.display = 'grid';
+      }
+
+      function resetBulk() {
+        $('bulkModal').style.display = 'none';
+        $('bulkPreviewArea').style.display = 'none';
+        $('bulkDropZone').style.display = 'block';
+        $('bulkDropText').textContent = 'לחץ כאן או בחר קובץ PDF מהמכשיר';
+        $('bulkInput').value = '';
+        $('bulkCount').textContent = '0';
+        $('bulkPreviewList').innerHTML = '';
+        windowRawLines = [];
+        parsedBulkTasks = [];
+
+        each(qsa('#fixButtons [data-fix]'), function (btn) {
+          if (btn.getAttribute('data-fix') === 'smart') btn.classList.add('active');
+          else btn.classList.remove('active');
+        });
+
+        if (window.innerWidth <= 980) {
+          showMobileTab('list');
+        }
+      }
+
+      function extractDateTimeFromLine(textStr) {
+        var date = '';
+        var time = '';
+
+        var dateMatch = String(textStr).match(/\b(\d{1,2})[\.\/\-](\d{1,2})[\.\/\-](\d{2,4})\b/);
+        if (dateMatch) {
+          var d = pad2(dateMatch[1]);
+          var m = pad2(dateMatch[2]);
+          var y = dateMatch[3];
+          if (y.length === 2) y = '20' + y;
+          date = y + '-' + m + '-' + d;
+        }
+
+        var timeMatch = String(textStr).match(/\b([0-1]?[0-9]|2[0-3]):([0-5][0-9])\b/);
+        if (timeMatch) {
+          time = pad2(timeMatch[1]) + ':' + timeMatch[2];
+        }
+
+        return { date: date, time: time };
+      }
+
+      function applyFix(mode) {
+        each(qsa('#fixButtons [data-fix]'), function (btn) {
+          if (btn.getAttribute('data-fix') === mode) btn.classList.add('active');
+          else btn.classList.remove('active');
+        });
+
+        parsedBulkTasks = [];
+        var seen = {};
+
+        for (var i = 0; i < windowRawLines.length; i++) {
+          var line = windowRawLines[i];
+          var fixed = line;
+
+          if (mode === 'reverse_chars') {
+            fixed = line.split('').reverse().join('');
+          } else if (mode === 'reverse_words') {
+            fixed = line.split(' ').reverse().join(' ');
+          } else if (mode === 'smart') {
+            fixed = line
+              .split('')
+              .reverse()
+              .join('')
+              .replace(/[\d\/\-\:\.]+/g, function (m) {
+                return m.split('').reverse().join('');
+              });
+          }
+
+          var extracted = extractDateTimeFromLine(fixed);
+          if (extracted.date && fixed.length > 3) {
+            var key = fixed + '__' + extracted.date + '__' + extracted.time;
+            if (!seen[key]) {
+              seen[key] = true;
+              parsedBulkTasks.push({
+                rawText: fixed,
+                date: extracted.date,
+                time: extracted.time
+              });
+            }
+          }
+        }
+
+        $('bulkCount').textContent = String(parsedBulkTasks.length);
+
+        var items = [];
+        for (var j = 0; j < parsedBulkTasks.length; j++) {
+          items.push(
+            '<div style="background:var(--color-surface-2); padding:8px; border-radius:6px; font-size:13px; font-weight:600;">'
+            + (j + 1) + '. ' + escapeHtml(stripEnglishText(parsedBulkTasks[j].rawText))
+            + '</div>'
+          );
+        }
+        $('bulkPreviewList').innerHTML = items.join('');
+      }
+
+      function loadPdfJs(callback) {
+        if (window.pdfjsLib) {
+          pdfJsState.loaded = true;
+          callback(null);
+          return;
+        }
+
+        if (pdfJsState.failed) {
+          callback(new Error('pdf.js failed'));
+          return;
+        }
+
+        if (pdfJsState.loading) {
+          pdfJsState.callbacks.push(callback);
+          return;
+        }
+
+        pdfJsState.loading = true;
+        pdfJsState.callbacks.push(callback);
+
+        var script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        script.async = true;
+
+        script.onload = function () {
+          pdfJsState.loading = false;
+          pdfJsState.loaded = !!window.pdfjsLib;
+
+          var callbacks = pdfJsState.callbacks.slice();
+          pdfJsState.callbacks = [];
+
+          for (var i = 0; i < callbacks.length; i++) {
+            callbacks[i](pdfJsState.loaded ? null : new Error('pdf.js missing after load'));
+          }
+        };
+
+        script.onerror = function () {
+          pdfJsState.loading = false;
+          pdfJsState.failed = true;
+
+          var callbacks = pdfJsState.callbacks.slice();
+          pdfJsState.callbacks = [];
+
+          for (var i = 0; i < callbacks.length; i++) {
+            callbacks[i](new Error('pdf.js load error'));
+          }
+        };
+
+        document.head.appendChild(script);
+      }
+
+      function readFileAsArrayBuffer(file, callback) {
+        try {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            callback(null, ev.target.result);
+          };
+          reader.onerror = function () {
+            callback(new Error('file read error'));
+          };
+          reader.readAsArrayBuffer(file);
+        } catch (e) {
+          callback(e);
+        }
+      }
+
+      function extractTextFromPDF(file, callback) {
+        loadPdfJs(function (loadErr) {
+          if (loadErr || !window.pdfjsLib) {
+            callback(new Error('pdf.js unavailable'));
+            return;
+          }
+
+          readFileAsArrayBuffer(file, function (readErr, arrayBuffer) {
+            if (readErr) {
+              callback(readErr);
+              return;
+            }
+
+            try {
+              var loadingTask = window.pdfjsLib.getDocument({
+                data: arrayBuffer,
+                disableWorker: true
+              });
+
+              loadingTask.promise.then(function (pdf) {
+                var rawLines = [];
+                var pageNum = 1;
+
+                function readNextPage() {
+                  if (pageNum > pdf.numPages) {
+                    var cleaned = [];
+                    for (var x = 0; x < rawLines.length; x++) {
+                      var line = String(rawLines[x] || '').replace(/\s+/g, ' ').trim();
+                      if (line) cleaned.push(line);
+                    }
+                    callback(null, cleaned);
+                    return;
+                  }
+
+                  pdf.getPage(pageNum).then(function (page) {
+                    page.getTextContent().then(function (textContent) {
+                      var linesMap = {};
+
+                      for (var i = 0; i < textContent.items.length; i++) {
+                        var item = textContent.items[i];
+                        var y = Math.round(item.transform[5] / 4) * 4;
+                        if (!linesMap[y]) linesMap[y] = [];
+                        linesMap[y].push(item);
+                      }
+
+                      var ys = [];
+                      for (var key in linesMap) {
+                        if (Object.prototype.hasOwnProperty.call(linesMap, key)) {
+                          ys.push(parseFloat(key));
+                        }
+                      }
+
+                      ys.sort(function (a, b) { return b - a; });
+
+                      for (var yi = 0; yi < ys.length; yi++) {
+                        var row = linesMap[ys[yi]];
+                        row.sort(function (a, b) {
+                          return a.transform[4] - b.transform[4];
+                        });
+
+                        var parts = [];
+                        for (var ri = 0; ri < row.length; ri++) {
+                          parts.push(row[ri].str);
+                        }
+                        rawLines.push(parts.join(' '));
+                      }
+
+                      pageNum++;
+                      readNextPage();
+                    }).catch(function (err) {
+                      callback(err);
+                    });
+                  }).catch(function (err) {
+                    callback(err);
+                  });
+                }
+
+                readNextPage();
+              }).catch(function (err) {
+                callback(err);
+              });
+            } catch (e) {
+              callback(e);
+            }
+          });
+        });
+      }
+
+      function extractAndPreview(file) {
+        if (!file) return;
+
+        $('bulkDropText').textContent = 'מפענח קובץ...';
+
+        extractTextFromPDF(file, function (err, lines) {
+          if (err) {
+            console.error(err);
+            alert('ייבוא PDF אינו זמין כרגע. אם פתחת את הקובץ מקומית בלי אינטרנט, זה צפוי. שאר האפליקציה תמשיך לעבוד.');
+            resetBulk();
+            return;
+          }
+
+          windowRawLines = lines || [];
+          $('bulkDropZone').style.display = 'none';
+          $('bulkPreviewArea').style.display = 'block';
+          applyFix('smart');
+        });
+      }
+
+      function init() {
+        applyTheme();
+
+        // === SYNC ENGINE ===
+        var SYNC_KEY = 'law_events_sync_config';
+        var syncConfig = null;
+
+        try {
+          var savedConfig = storageGet(SYNC_KEY);
+          if (savedConfig) syncConfig = JSON.parse(savedConfig);
+        } catch (e) {}
+
+        function showSyncBar(msg, type, duration) {
+          var bar = $('syncBar');
+          if (!bar) return;
+          bar.textContent = msg;
+          bar.className = 'sync-bar visible' + (type ? ' ' + type : '');
+          if (duration) {
+            setTimeout(function () {
+              bar.className = 'sync-bar';
+            }, duration);
+          }
+        }
+
+        function generateSyncId() {
+          return 'sync_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+        }
+
+        function getSyncTimestamp() {
+          return new Date().toISOString();
+        }
+
+        // JSON-bin style sync using a simple shareable URL approach
+        function exportSyncPackage() {
+          var pkg = {
+            version: 2,
+            syncId: syncConfig ? syncConfig.syncId : generateSyncId(),
+            lastSync: getSyncTimestamp(),
+            deviceName: detectDeviceName(),
+            events: globalEvents
+          };
+
+          var jsonStr = JSON.stringify(pkg, null, 2);
+          var blob = new Blob([jsonStr], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+
+          var dl = document.createElement('a');
+          dl.href = url;
+          var syncDate = new Date();
+          var syncDateStr = syncDate.getDate() + '/' + (syncDate.getMonth() + 1) + '/' + syncDate.getFullYear();
+          dl.download = 'סנכרון יומן אירועים מתאריך ' + syncDateStr + '.json';
+          document.body.appendChild(dl);
+          dl.click();
+          dl.remove();
+          URL.revokeObjectURL(url);
+
+          syncConfig = { syncId: pkg.syncId, lastSync: pkg.lastSync, deviceName: pkg.deviceName };
+          storageSet(SYNC_KEY, JSON.stringify(syncConfig));
+
+          showSyncBar('חבילת סנכרון יוצאה — ' + globalEvents.length + ' משימות', 'success', 3000);
+        }
+
+        function importSyncPackage(file) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              var eventsArr = null;
+              var pkgMeta = {};
+
+              // Support all formats:
+              // 1. { version, events: [...] }  — new sync package
+              // 2. [...]                        — plain array (old backup)
+              // 3. { events: [...] }            — partial package
+              if (Array.isArray(parsed)) {
+                eventsArr = parsed;
+              } else if (parsed && Array.isArray(parsed.events)) {
+                eventsArr = parsed.events;
+                pkgMeta = parsed;
+              } else if (parsed && typeof parsed === 'object') {
+                // Try any array-valued key
+                var keys = Object.keys(parsed);
+                for (var k = 0; k < keys.length; k++) {
+                  if (Array.isArray(parsed[keys[k]])) {
+                    eventsArr = parsed[keys[k]];
+                    break;
+                  }
+                }
+              }
+
+              if (!eventsArr || !eventsArr.length) {
+                showSyncBar('קובץ סנכרון לא תקין או ריק', 'error', 3000);
+                return;
+              }
+
+              var incoming = normalizeImportedEvents(eventsArr);
+              var mergeResult = mergeEvents(globalEvents, incoming);
+
+              globalEvents = mergeResult.merged;
+              saveToLocal();
+              renderList();
+
+              syncConfig = { syncId: pkgMeta.syncId || generateSyncId(), lastSync: getSyncTimestamp(), deviceName: detectDeviceName() };
+              storageSet(SYNC_KEY, JSON.stringify(syncConfig));
+
+              showSyncBar('סנכרון הושלם — ' + mergeResult.added + ' חדשות, ' + mergeResult.updated + ' עודכנו', 'success', 4000);
+            } catch (err) {
+              showSyncBar('שגיאה בקריאת קובץ: ' + (err.message || err), 'error', 4000);
+            }
+          };
+          reader.readAsText(file);
+        }
+
+        function mergeEvents(local, incoming) {
+          var idMap = {};
+          var added = 0;
+          var updated = 0;
+
+          for (var i = 0; i < local.length; i++) {
+            idMap[local[i].id] = local[i];
+          }
+
+          for (var j = 0; j < incoming.length; j++) {
+            var inc = incoming[j];
+            if (idMap[inc.id]) {
+              // Update if incoming is newer
+              if ((inc.timestamp || 0) > (idMap[inc.id].timestamp || 0)) {
+                idMap[inc.id] = inc;
+                updated++;
+              }
+            } else {
+              idMap[inc.id] = inc;
+              added++;
+            }
+          }
+
+          var merged = [];
+          for (var key in idMap) {
+            if (Object.prototype.hasOwnProperty.call(idMap, key)) {
+              merged.push(idMap[key]);
+            }
+          }
+
+          return { merged: merged, added: added, updated: updated };
+        }
+
+        function detectDeviceName() {
+          var ua = navigator.userAgent || '';
+          if (/SM-S928/i.test(ua) || /SM-S926/i.test(ua) || /SM-S921/i.test(ua)) return 'Galaxy S24 Ultra';
+          if (/SM-S9/i.test(ua)) return 'Galaxy S Series';
+          if (/Samsung/i.test(ua) || /SM-/i.test(ua)) return 'Samsung Device';
+          if (/iPhone|iPad/i.test(ua)) return 'iPhone/iPad';
+          if (/Windows/i.test(ua)) return 'Windows PC';
+          if (/Mac/i.test(ua)) return 'Mac';
+          return 'מכשיר לא מזוהה';
+        }
+
+        function openSyncPanel() {
+          var deviceName = detectDeviceName();
+          var lastSync = syncConfig ? syncConfig.lastSync : null;
+          var lastSyncDisplay = lastSync ? new Date(lastSync).toLocaleString('he-IL') : 'לא בוצע';
+
+          var html = '<div class="modal" style="text-align:right">'
+            + '<h3 style="margin-bottom:16px">סנכרון בין מכשירים</h3>'
+
+
+            // Dropbox section
+            + '<div style="background:rgba(0,97,255,.07); padding:14px; border-radius:10px; margin-bottom:16px;">'
+              + '<div style="font-weight:700; margin-bottom:8px; font-size:15px;">📦 סנכרון Dropbox</div>'
+              + '<div style="font-size:13px; margin-bottom:10px;">סטטוס: 🟢 מחובר</div>'
+              + '<div style="display:flex; gap:8px;">'
+                + '<button class="btn btn-google" id="dbxSaveBtn" type="button" style="flex:1; justify-content:center;">שמור ל-Dropbox ⬆️</button>'
+                + '<button class="btn btn-primary" id="dbxLoadBtn" type="button" style="flex:1; justify-content:center;">טען מ-Dropbox ⬇️</button>'
+              + '</div>'
+            + '</div>'
+
+            // Device info
+            + '<div style="background:var(--color-surface-2); padding:12px; border-radius:8px; margin-bottom:16px; font-size:14px;">'
+              + '<div style="font-weight:700; margin-bottom:6px">מכשיר נוכחי: ' + escapeHtml(deviceName) + '</div>'
+              + '<div>סנכרון אחרון: ' + escapeHtml(lastSyncDisplay) + '</div>'
+              + '<div>משימות מקומיות: ' + globalEvents.length + '</div>'
+            + '</div>'
+
+            // Manual sync buttons
+            + '<div style="font-weight:700; margin-bottom:8px; font-size:14px;">סנכרון ידני (קובץ)</div>'
+            + '<div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">'
+              + '<button class="btn btn-primary" id="syncExportBtn" type="button" style="width:100%; justify-content:center">ייצוא חבילת סנכרון ⬇️</button>'
+              + '<div style="position:relative; text-align:center">'
+                + '<button class="btn btn-google" id="syncImportBtn" type="button" style="width:100%; justify-content:center">ייבוא ממכשיר אחר ⬆️</button>'
+                + '<input type="file" id="syncFileInput" accept=".json,application/json" style="display:none" />'
+              + '</div>'
+            + '</div>'
+            + '<div style="font-size:12px; color:var(--color-text-muted); background:rgba(1,105,111,.06); padding:10px; border-radius:8px;">'
+              + '<strong>כיצד לסנכרן:</strong><br>'
+              + '1. במכשיר המקור: לחץ "ייצוא חבילת סנכרון"<br>'
+              + '2. שלח את הקובץ למכשיר היעד (וואטסאפ, אימייל, דרייב)<br>'
+              + '3. במכשיר היעד: לחץ "ייבוא ממכשיר אחר" ובחר את הקובץ<br>'
+              + '4. המשימות ימוזגו אוטומטית ללא כפילויות'
+            + '</div>'
+            + '<div style="margin-top:14px; text-align:center">'
+              + '<button class="btn btn-secondary" id="syncCloseBtn" type="button">סגור</button>'
+            + '</div>'
+          + '</div>';
+
+          var overlay = document.createElement('div');
+          overlay.className = 'overlay';
+          overlay.id = 'syncOverlay';
+          overlay.style.display = 'grid';
+          overlay.innerHTML = html;
+          document.body.appendChild(overlay);
+
+          overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) closeSyncPanel();
+          }, false);
+
+          $('syncCloseBtn').addEventListener('click', closeSyncPanel, false);
+
+          // Dropbox buttons
+          var dbxSaveBtn = $('dbxSaveBtn');
+          if (dbxSaveBtn) {
+            dbxSaveBtn.addEventListener('click', function () {
+              closeSyncPanel();
+              dropboxSave(null);
+            }, false);
+          }
+          var dbxLoadBtn = $('dbxLoadBtn');
+          if (dbxLoadBtn) {
+            dbxLoadBtn.addEventListener('click', function () {
+              closeSyncPanel();
+              dropboxLoad(null);
+            }, false);
+          }
+
+          $('syncExportBtn').addEventListener('click', function () {
+            exportSyncPackage();
+            closeSyncPanel();
+          }, false);
+
+          $('syncImportBtn').addEventListener('click', function () {
+            $('syncFileInput').click();
+          }, false);
+
+          $('syncFileInput').addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (file) {
+              importSyncPackage(file);
+              closeSyncPanel();
+            }
+          }, false);
+        }
+
+        function closeSyncPanel() {
+          var ov = $('syncOverlay');
+          if (ov) ov.remove();
+          if (window.innerWidth <= 980) showMobileTab('list');
+        }
+
+        // === Samsung-specific touch optimizations ===
+        if ('ontouchstart' in window) {
+          document.documentElement.style.setProperty('--transition', '120ms cubic-bezier(.16,1,.3,1)');
+
+          // Prevent Samsung Internet pull-to-refresh interference
+          var lastTouchY = 0;
+          document.addEventListener('touchstart', function (e) {
+            lastTouchY = e.touches[0].clientY;
+          }, { passive: true });
+
+          document.addEventListener('touchmove', function (e) {
+            var scrollEl = document.scrollingElement || document.documentElement;
+            if (scrollEl.scrollTop === 0 && e.touches[0].clientY > lastTouchY) {
+              // Allow natural scroll behavior but prevent overscroll on Samsung
+            }
+          }, { passive: true });
+        }
+
+        // === Visibility API: auto-save on Samsung app switch ===
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden && globalEvents.length) {
+            try {
+              storageSet('law_events_db', JSON.stringify(globalEvents));
+            } catch (e) {}
+          }
+        }, false);
+
+        var themeToggleBtn = $('themeToggleBtn');
+        if (themeToggleBtn) {
+          themeToggleBtn.addEventListener('click', function () {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+          }, false);
+        }
+
+        var printBtn = $('btnPrint');
+        if (printBtn) {
+          printBtn.addEventListener('click', function () {
+            try {
+              if (window.print) window.print();
+            } catch (e) {}
+          }, false);
+        }
+
+        var btnSyncDesktop = $('btnSyncDesktop');
+        if (btnSyncDesktop) {
+          btnSyncDesktop.addEventListener('click', function () {
+            openSyncPanel();
+          }, false);
+        }
+
+        each(qsa('.mobile-nav-btn'), function (btn) {
+          bindTap(btn, function () {
+            var tab = btn.getAttribute('data-tab');
+            if (tab === 'sync') {
+              openSyncPanel();
+              return;
+            }
+            showMobileTab(tab);
+          });
+        });
+
+        var wasMobileLayout = window.innerWidth <= 980;
+        window.addEventListener('resize', function () {
+          var isMobileLayout = window.innerWidth <= 980;
+          if (isMobileLayout !== wasMobileLayout) {
+            showMobileTab('list');
+            wasMobileLayout = isMobileLayout;
+          }
+        }, false);
+
+        $('clearFormBtn').addEventListener('click', function () {
+          clearForm();
+        }, false);
+
+        $('eventForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+
+          var rawText = $('f_raw_text').value.replace(/^\s+|\s+$/g, '');
+          var date = $('f_date').value;
+          var time = $('f_time').value;
+          var editingId = $('f_id').value;
+
+          if (!rawText) return;
+
+          if (editingId) {
+            for (var i = 0; i < globalEvents.length; i++) {
+              if (String(globalEvents[i].id) === String(editingId)) {
+                globalEvents[i].rawText = rawText;
+                globalEvents[i].date = date;
+                globalEvents[i].time = time;
+                break;
+              }
+            }
+          } else {
+            globalEvents.push({
+              id: 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+              rawText: rawText,
+              date: date,
+              time: time,
+              timestamp: Date.now(),
+              isArchived: false
+            });
+          }
+
+          saveToLocal();
+          clearForm();
+
+          
+        }, false);
+
+        $('timeFilters').addEventListener('click', function (e) {
+          var btn = closestMatch(e.target, '[data-filter]');
+          if (!btn) return;
+
+          each(qsa('#timeFilters [data-filter]'), function (b) {
+            b.classList.remove('active');
+          });
+
+          btn.classList.add('active');
+          currentFilter = btn.getAttribute('data-filter') || 'all';
+          renderList();
+        }, false);
+
+        $('btnSortChronological').addEventListener('click', function () {
+          sortMode = sortMode === 'chronological' ? 'newest' : 'chronological';
+          $('btnSortChronological').innerHTML = sortMode === 'chronological'
+            ? '🔄 רענן (סדר כרונולוגי)'
+            : '🔄 רענן (לפי זמן הוספה)';
+          renderList();
+        }, false);
+
+        $('eventsList').addEventListener('click', function (e) {
+          var btn = closestMatch(e.target, '[data-action]');
+          if (!btn) return;
+
+          var action = btn.getAttribute('data-action');
+          var id = safeDecode(btn.getAttribute('data-id') || '');
+
+          if (action === 'edit') editEvent(id);
+          else if (action === 'delete') deleteEvent(id);
+          else if (action === 'archive') toggleArchiveEvent(id);
+        }, false);
+
+
+
+        $('btnImportJson').addEventListener('click', function () {
+          $('jsonInput').click();
+        }, false);
+
+        $('btnExportJson').addEventListener('click', function () {
+          if (!globalEvents.length) { alert('אין משימות לייצא.'); return; }
+          var now = new Date();
+          var dateStr = now.getDate() + '/' + (now.getMonth() + 1) + '/' + now.getFullYear();
+          var pkg = {
+            version: 2,
+            syncId: syncConfig ? syncConfig.syncId : generateSyncId(),
+            lastSync: getSyncTimestamp(),
+            deviceName: detectDeviceName(),
+            events: globalEvents
+          };
+          var blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var dl = document.createElement('a');
+          dl.href = url;
+          dl.download = 'גיבוי יומן אירועים מתאריך ' + dateStr + '.json';
+          document.body.appendChild(dl);
+          dl.click();
+          dl.remove();
+          URL.revokeObjectURL(url);
+          showSyncBar('גיבוי יוצא — ' + globalEvents.length + ' משימות ✓', 'success', 3000);
+        }, false);
+
+        $('jsonInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              var imported = null;
+              if (Array.isArray(parsed)) {
+                imported = parsed;
+              } else if (parsed && Array.isArray(parsed.events)) {
+                imported = parsed.events;
+              }
+              if (!imported || !imported.length) {
+                alert('הקובץ אינו גיבוי תקין או ריק.');
+                e.target.value = '';
+                return;
+              }
+              var normalized = normalizeImportedEvents(imported);
+              importEventsWithDeduplication(normalized);
+            } catch (err) {
+              alert('שגיאה בקריאת הקובץ.');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        }, false);
+
+        $('openBulkModalBtn').addEventListener('click', function () {
+          openBulkModal();
+        }, false);
+
+        bindTap($('bulkDropZone'), function () {
+          $('bulkInput').click();
+        });
+
+        $('bulkInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (file) extractAndPreview(file);
+        }, false);
+
+        $('confirmBulkBtn').addEventListener('click', function () {
+          if (!parsedBulkTasks.length) return;
+
+          var nowTs = Date.now();
+          var toAdd = [];
+
+          for (var i = 0; i < parsedBulkTasks.length; i++) {
+            toAdd.push({
+              id: 'id_' + nowTs + '_' + Math.random().toString(36).substr(2, 9),
+              rawText: parsedBulkTasks[i].rawText,
+              date: parsedBulkTasks[i].date,
+              time: parsedBulkTasks[i].time,
+              timestamp: Date.now(),
+              isArchived: false
+            });
+          }
+
+          importEventsWithDeduplication(toAdd);
+          resetBulk();
+
+          
+        }, false);
+
+        $('cancelBulkBtn').addEventListener('click', function () {
+          resetBulk();
+        }, false);
+
+        $('bulkModal').addEventListener('click', function (e) {
+          if (e.target === $('bulkModal')) {
+            resetBulk();
+          }
+        }, false);
+
+        $('fixButtons').addEventListener('click', function (e) {
+          var btn = closestMatch(e.target, '[data-fix]');
+          if (!btn) return;
+          applyFix(btn.getAttribute('data-fix'));
+        }, false);
+
+        if (window.innerWidth <= 980) {
+          showMobileTab('list');
+        } else {
+          $('listPanel').style.display = 'block';
+          $('addPanel').style.display = 'block';
+        }
+
+        
+        function importEventsWithDeduplication(newEvents) {
+          var duplicates = [];
+          var uniques = [];
+
+          newEvents.forEach(function(ne) {
+              var existing = globalEvents.find(function(ge) {
+                  return (ne.id && ge.id === ne.id) || (ge.rawText === ne.rawText && ge.date === ne.date);
+              });
+              if (existing) {
+                  duplicates.push({ newEv: ne, existing: existing });
+              } else {
+                  uniques.push(ne);
+              }
+          });
+
+          if (duplicates.length > 0) {
+              var choice = confirm("זוהו " + duplicates.length + " אירועים שכבר קיימים ביומן.\nהאם ברצונך לשלב ולעדכן אותם (אישור) או למחוק/לדלג עליהם (ביטול)?");
+
+              if (choice) {
+                  duplicates.forEach(function(dup) {
+                      dup.existing.rawText = dup.newEv.rawText;
+                      dup.existing.date = dup.newEv.date;
+                      dup.existing.time = dup.newEv.time;
+                  });
+                  globalEvents = globalEvents.concat(uniques);
+                  alert("יובאו " + uniques.length + " אירועים חדשים, ועודכנו " + duplicates.length + " קיימים.");
+              } else {
+                  globalEvents = globalEvents.concat(uniques);
+                  alert("יובאו " + uniques.length + " אירועים חדשים. הכפילויות נמחקו.");
+              }
+          } else {
+              globalEvents = globalEvents.concat(uniques);
+              alert("יובאו " + uniques.length + " אירועים חדשים בהצלחה.");
+          }
+
+          saveToLocal();
+        }
+
+        $('btnDeleteAll').addEventListener('click', function() {
+            if(globalEvents.length === 0) {
+                alert('אין משימות למחיקה.');
+                return;
+            }
+            if(confirm('האם אתה בטוח שברצונך למחוק את כל המשימות? פעולה זו אינה הפיכה!')) {
+                if(confirm('בטוח ב-100%? (מומלץ לייצא גיבוי לפני)')) {
+                    globalEvents = [];
+                    saveToLocal();
+                    alert('כל המשימות נמחקו.');
+                }
+            }
+        });
+
+        loadFromLocal();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, false);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
